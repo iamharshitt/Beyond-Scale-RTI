@@ -1,32 +1,24 @@
 # Beyond Scale: A Revision Theory of Intelligence (RTI)
 
-Official implementation and mathematical framework for the **Revision Theory of Intelligence (RTI)**, a new paradigm designed to achieve zero-shot out-of-distribution (OOD) adaptation via dynamic structural overrides rather than parametric gradient descent.
+A prototype exploring the **Revision Theory of Intelligence (RTI)**, which proposes using structural overrides to adapt to changes in an environment.
 
 ## 🚀 Key Framework Pillars
 
 * **Contradiction-Driven Activation:** Bypasses passive autoregressive next-token prediction by wrapping the world model core in a dynamic statistical confidence filter.
 * **Dual-Route Architecture:** Splits memory into a static *Parametric Route* (frozen macro weight layouts) and a highly reactive *Non-Parametric Route* (fast key-value structural override patches).
-* **World-Model Information Recovery (WMIR):** Maximizes the right-sided derivative of log-likelihood recovery at the exact boundary of environmental failure ($t = 0^+$).
+* **World-Model Information Recovery (WMIR):** Uses the rate of log-likelihood recovery after a distribution shift as a proposed comparison metric.
 
----
+## Illustrative recovery curves
 
-## 📊 Empirical Verification: The "Black Swan" Benchmark
+The figure uses hardcoded log-likelihood values to illustrate a hypothesized recovery pattern after the gridworld reverses its movement rules. Running the script reproduces the figure from those fixed values. It does not train or evaluate either model.
 
-Standard neural networks experience parameter saturation when environmental rules suddenly invert, resulting in a flat or slow recovery trajectory. RTI detects this structural breakdown instantly and hot-swaps active hypothesis rules.
+![Illustrative RTI and gradient descent recovery curves](RTI_vs_Gradient_Recovery_Velocity.png)
 
-### Performance Profile (WMIR Comparison)
-Below is the empirical evaluation mapping the recovery velocity post-distribution shift:
+## Reproduce the figure
 
-![RTI Recovery Velocity](RTI_vs_Gradient_Recovery_Velocity.png)
-
-*The RTI model achieves instant, optimal likelihood recovery ($\log P = -0.6931$) at $t=1$, while continuous gradient descent languishes due to activation function flattening.*
-
----
-
-## 💻 Code Structure & Quick Start
-
-The repository contains a self-contained evaluation harness mapping the **Inverted Physics Gridworld Challenge**, where environment rules radically reverse mid-run.
-
-### Prerequisites
 ```bash
-pip install numpy matplotlib
+python -m pip install numpy matplotlib
+MPLBACKEND=Agg python simulation.py
+```
+
+The script also defines a toy gridworld and a contradiction detector separately from the plotting code.

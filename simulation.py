@@ -52,7 +52,7 @@ class RTIContradictionDetector:
 
 # --- Plot Generation Function ---
 def generate_thesis_plots():
-    # Empirical data tracked straight from your "Black Swan Experimental Table"
+    # Fixed example values illustrate a hypothesized recovery pattern.
     steps = np.array([0, 1, 2, 3, 4, 5])
     standard_model_ll = np.array([-5.0067, -4.9084, -4.8103, -4.7111, -4.6124, -4.5140])
     rti_model_ll = np.array([-5.0067, -0.6931, -0.6931, -0.6931, -0.6931, -0.6931])
@@ -61,9 +61,9 @@ def generate_thesis_plots():
     
     # Custom styling parameters matching modern journal criteria
     plt.plot(steps, rti_model_ll, marker='o', linewidth=2.5, color='#2b6cb0', 
-             label='RTI Model (Non-Parametric Structural Patch)')
+             label='RTI (structural override)')
     plt.plot(steps, standard_model_ll, marker='s', linewidth=2.5, linestyle='--', color='#e53e3e', 
-             label='Standard Model (Continuous Gradient Descent)')
+             label='Gradient descent (example baseline)')
 
     # Visual marker for the exact boundary index where the rule changes
     plt.axvline(x=0, color='#718096', linestyle=':', alpha=0.8)
@@ -71,7 +71,7 @@ def generate_thesis_plots():
              color='#4a5568', fontsize=9.5, fontstyle='italic')
 
     # Formatting and labels
-    plt.title('World-Model Information Recovery Velocity (WMIR)', fontsize=13, fontweight='bold', pad=12)
+    plt.title('Illustrative Recovery Curves (Hardcoded Values)', fontsize=13, fontweight='bold', pad=12)
     plt.xlabel('Time Steps Post-Contradiction Event ($t$)', fontsize=11)
     plt.ylabel('Model Log-Likelihood $\\log P(D_{new} \\mid M_t)$', fontsize=11)
     plt.grid(True, linestyle=':', alpha=0.5)
@@ -84,9 +84,4 @@ def generate_thesis_plots():
     print("Plot image saved successfully as 'RTI_vs_Gradient_Recovery_Velocity.png'")
 
 if __name__ == "__main__":
-    # Test the basic environment loop
-    env = BlackSwanEnvironment()
-    detector = RTIContradictionDetector()
-    
-    # Run data plotting sequence
     generate_thesis_plots()
