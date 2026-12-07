@@ -1,5 +1,7 @@
-import numpy as np
-import matplotlib.pyplot as plt
+import argparse
+import csv
+import math
+import sys
 
 class BlackSwanEnvironment:
     def __init__(self, grid_size=10):
@@ -28,20 +30,25 @@ class RTIContradictionDetector:
     def __init__(self, alpha=0.1, beta=2.5):
         self.alpha = alpha
         self.beta = beta
+        self.reset()
+
+    def reset(self):
         self.mu_s = None
         self.sigma_s2 = None
 
     def evaluate(self, predicted_prob):
+        if not math.isfinite(predicted_prob) or not 0 <= predicted_prob <= 1:
+            raise ValueError("Expected a finite probability between zero and one.")
         eps = 1e-15
         p = max(eps, min(1.0 - eps, predicted_prob))
-        s_t = -np.log(p)
+        s_t = -math.log(p)
         
         if self.mu_s is None:
             self.mu_s = s_t
             self.sigma_s2 = 1e-5
             return False, s_t
 
-        sigma_s = np.sqrt(self.sigma_s2)
+        sigma_s = math.sqrt(self.sigma_s2)
         is_contradiction = s_t > (self.mu_s + self.beta * sigma_s)
         
         if not is_contradiction:
@@ -50,12 +57,40 @@ class RTIContradictionDetector:
             
         return is_contradiction, s_t
 
+def run_gridworld_experiment():
+    """Compare fixed and adaptive transition rules on identical observations."""
+    environment = BlackSwanEnvironment()
+    fixed = BlackSwanEnvironment()
+    adaptive = BlackSwanEnvironment()
+    detector = RTIContradictionDetector()
+    center = (environment.grid_size // 2, environment.grid_size // 2)
+    writer = csv.writer(sys.stdout, lineterminator="\n")
+    writer.writerow(("trial", "phase", "action", "fixed_correct", "adaptive_correct", "override_applied"))
+    for trial, action in enumerate((*range(4), *range(4), *range(4)), start=1):
+        environment.inverted = trial > 4
+        actual = environment.step(center, action)
+        fixed_correct = fixed.step(center, action) == actual
+        adaptive_correct = adaptive.step(center, action) == actual
+        flagged, _ = detector.evaluate(0.99 if adaptive_correct else 0.01)
+        alternate_action = (action + 2) % 4
+        override = flagged and adaptive.step(center, alternate_action) == actual
+        if override:
+            adaptive.inverted = not adaptive.inverted
+            detector.reset()
+        writer.writerow((
+            trial, "inverted" if environment.inverted else "normal", action,
+            int(fixed_correct), int(adaptive_correct), int(override),
+        ))
+
+
 # --- Plot Generation Function ---
 def generate_thesis_plots():
+    import matplotlib.pyplot as plt
+
     # Fixed example values illustrate a hypothesized recovery pattern.
-    steps = np.array([0, 1, 2, 3, 4, 5])
-    standard_model_ll = np.array([-5.0067, -4.9084, -4.8103, -4.7111, -4.6124, -4.5140])
-    rti_model_ll = np.array([-5.0067, -0.6931, -0.6931, -0.6931, -0.6931, -0.6931])
+    steps = [0, 1, 2, 3, 4, 5]
+    standard_model_ll = [-5.0067, -4.9084, -4.8103, -4.7111, -4.6124, -4.5140]
+    rti_model_ll = [-5.0067, -0.6931, -0.6931, -0.6931, -0.6931, -0.6931]
 
     plt.figure(figsize=(8.5, 5))
     
@@ -84,4 +119,9 @@ def generate_thesis_plots():
     print("Plot image saved successfully as 'RTI_vs_Gradient_Recovery_Velocity.png'")
 
 if __name__ == "__main__":
-    generate_thesis_plots()
+    parser = argparse.ArgumentParser(description="Run the toy gridworld experiment or render the illustrative figure.")
+    parser.add_argument("--experiment", action="store_true", help="Print gridworld observations as CSV.")
+    if parser.parse_args().experiment:
+        run_gridworld_experiment()
+    else:
+        generate_thesis_plots()
