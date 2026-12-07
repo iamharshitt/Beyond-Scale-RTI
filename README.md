@@ -19,6 +19,19 @@ Both policies predict from the same interior cell on each trial and see the same
 
 The first inverted trial counts as a miss for both policies. The trial outcome is available only after they predict. The detector uses hand-set confidence scores, and the adaptive policy already knows the two candidate rules. The experiment tests the override mechanism in this controlled setting. It does not evaluate neural models, learned rules, or general out-of-distribution performance.
 
+## Test the override under observation noise
+
+```sh
+python robustness.py
+python robustness.py --csv > runs.csv
+```
+
+The [default results](robustness-results.md) use 32 seeds across four schedules: no shift, one axis reversing, both axes reversing together, and staggered reversals. Each policy receives the same actions and observations for each run. After a clean 16-trial warm-up, the noisy setting independently flips 15% of observations in expectation. Scoring uses the hidden clean transition.
+
+The comparison includes a fixed rule, a switch after any error, a switch after three errors among the last five observations on that axis, and the same confirmation rule fed by the contradiction detector. Incorrect overrides count switches away from the true rule. Recovery accuracy uses the 12 trials starting at each shift. Mean delay counts trials from a rule change to the first correct prediction on its axis, averaged over recovered shifts.
+
+Confirmation reduced incorrect overrides in noisy runs, but it also slowed recovery. On stable rules with 15% noise, the confirmed detector averaged 0.97 incorrect overrides versus 10.88 for switch-on-error, while scoring lower overall accuracy (82.1% versus 86.7%). Direct confirmation of errors matched the detector in every run. With these two fixed confidence levels, the detector adds no observed benefit beyond counting errors.
+
 ## Illustrative recovery curves
 
 This separate figure uses fixed example log-likelihood values to illustrate a hypothesized comparison. The gridworld experiment above does not generate these values.
