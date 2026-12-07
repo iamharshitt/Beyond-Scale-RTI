@@ -30,7 +30,7 @@ The [default results](robustness-results.md) use 32 seeds across four schedules:
 
 The comparison includes a fixed rule, a switch after any error, a switch after three errors among the last five observations on that axis, and the same confirmation rule fed by the contradiction detector. Incorrect overrides count switches away from the true rule. Recovery accuracy uses the 12 trials starting at each shift. Mean delay counts trials from a rule change to the first correct prediction on its axis, averaged over recovered shifts.
 
-Confirmation reduced incorrect overrides in noisy runs, but it also slowed recovery. On stable rules with 15% noise, the confirmed detector averaged 0.97 incorrect overrides versus 10.88 for switch-on-error, while scoring lower overall accuracy (82.1% versus 86.7%). Direct confirmation of errors matched the detector in every run. With these two fixed confidence levels, the detector adds no observed benefit beyond counting errors.
+Confirmation reduced incorrect overrides in noisy runs, but it also slowed recovery. On stable rules with 15% noise, the confirmed detector averaged 0.97 incorrect overrides versus 10.88 for switch-on-error, while scoring lower overall accuracy (82.1% versus 86.7%). Direct error confirmation scored higher overall accuracy than the detector in all four noisy scenarios. For stable rules it scored 96.1% versus 82.1%, with 1.16 versus 0.97 incorrect overrides per run. The detector initializes from the first observation after each reset, which can itself be noisy. These results do not support preferring the detector over direct confirmation for this setup.
 
 ## Illustrative recovery curves
 
